@@ -9,6 +9,12 @@
 
 The codebase is kept intentionally thin and upstream-friendly: every TPU GPU kernel lives inside a single self-contained module (`mujoco_warp/_src/tpu.py`) wired into the simulation step through just three hook points (`types.py`, `io.py`, and `forward.py`). This structure simplifies pulling future upstream improvements while serving as a clean template for upcoming VeltoLab GPU physics modules.
 
+<p align="center">
+  <img width="800" src="https://veltolab-zone.b-cdn.net/veltosim_warp_dr_4x4.webp"
+       alt="VeltoSim Warp 16-world GPU Shore A Domain Randomisation (35A-98A) in one CUDA Graph" />
+  <br>
+  <b>16 parallel worlds (Shore 35A–98A) stepped inside a single CUDA Graph</b> — live residual <code>mu_B / mu_Bi</code> (top bar) and normal stress (bottom bar) per tile.
+</p>
 ---
 
 ## Dependency on VeltoSim (Core)
@@ -24,12 +30,6 @@ The codebase is kept intentionally thin and upstream-friendly: every TPU GPU ker
 
 ---
 
-<p align="center">
-  <img width="800" src="https://veltolab-zone.b-cdn.net/veltosim_warp_dr_4x4.webp"
-       alt="VeltoSim Warp 16-world GPU Shore A Domain Randomisation (35A-98A) in one CUDA Graph" />
-  <br>
-  <b>16 parallel worlds (Shore 35A–98A) stepped inside a single CUDA Graph</b> — live residual <code>mu_B / mu_Bi</code> (top bar) and normal stress (bottom bar) per tile.
-</p>
 
 ## GPU Architecture & Pipeline Hooks
 
