@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+title: "VeltoSim Warp: GPU-Accelerated Elastomer Contact Backend Based on MuJoCo Warp"
+message: "If you use VeltoSim Warp in your research, please cite this software along with MuJoCo and MuJoCo Warp."
+type: software
+authors:
+  - name: "VeltoLab"
+repository-code: "https://github.com/velto-lab/veltosim-warp"
+license: Apache-2.0
+version: "4.1.0"
+date-released: "2026-12-12"
+references:
+  - type: software
+    title: "VeltoSim: Viscoelastic-Viscoplastic Robotics Physics Engine Based on MuJoCo"
+    authors:
+      - name: "VeltoLab"
+    repository-code: "https://github.com/velto-lab/veltosim"
+    license: Apache-2.0
+    version: "4.1.1"
+  - type: software
+    title: "MuJoCo Warp (MJWarp)"
+    authors:
+      - name: "Newton Developers"
+      - name: "Google DeepMind"
+      - name: "NVIDIA"
+    repository-code: "https://github.com/google-deepmind/mujoco_warp"
+    license: Apache-2.0
+  - type: conference-paper
+    title: "MuJoCo: A physics engine for model-based control"
+    authors:
+      - family-names: "Todorov"
+        given-names: "Emanuel"
+      - family-names: "Erez"
+        given-names: "Tom"
+      - family-names: "Tassa"
+        given-names: "Yuval"
+    collection-title: "2012 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)"
+    year: 2012
+    start: 5026
+    end: 5033
+    doi: "10.1109/IROS.2012.6386109"

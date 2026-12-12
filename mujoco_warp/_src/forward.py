@@ -12,11 +12,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+#
+# Modifications Copyright 2026 VeltoLab (VeltoSim Warp):
+# Extended with VeltoLab TPU Three Network Model (TNM), Archard wear, and stress telemetry.
 
 from typing import Optional, Tuple
 
 import warp as wp
-
+from . import tpu
 from mujoco_warp._src import collision_driver
 from mujoco_warp._src import constraint
 from mujoco_warp._src import derivative
@@ -3119,6 +3122,9 @@ def fwd_position_rows(m: Model, d: Data, factorize: bool, island_rows: bool):
       else:
         sleep.update_sleep(m, d)
 
+  if m.flg_tpu:
+    tpu.contact_param(m, d)
+
   # Connect/weld Jdot*v reads cvel and cdof_dot while constructing acceleration targets.
   if needs_eq_com_vel(m):
     smooth.com_vel(m, d)
@@ -4130,6 +4136,9 @@ def step(m: Model, d: Data):
   else:
     raise NotImplementedError(f"integrator {m.opt.integrator} not implemented.")
 
+  if m.flg_tpu:
+    tpu.step_state(m, d)
+
 
 @event_scope
 def step1(m: Model, d: Data):
@@ -4174,3 +4183,6 @@ def step2(m: Model, d: Data):
   else:
     # note: RK4 defaults to Euler
     euler(m, d)
+
+  if m.flg_tpu:
+    tpu.step_state(m, d)

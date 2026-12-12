@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+#
+# Modifications Copyright 2026 VeltoLab (VeltoSim Warp):
+# Extended with VeltoLab TPU Three Network Model (TNM), Archard wear, and stress telemetry.
 
 import copy
 import dataclasses
@@ -29,6 +32,7 @@ from mujoco_warp._src import support
 from mujoco_warp._src import types
 from mujoco_warp._src import util_pkg
 from mujoco_warp._src import warp_util
+from . import tpu
 
 wp.set_module_options({"default_grid_stride": False})
 
@@ -1384,6 +1388,11 @@ def put_model(mjm: mujoco.MjModel, batch_sizes: dict[str, int] | None = None) ->
     valid_mass = mjm.body_mass[fluid_bodyids] >= types.MJ_MINVAL
     m.body_fluid_ellipsoid[fluid_bodyids[valid_mass]] = True
   m.body_fluid_ellipsoid_adr = np.nonzero(m.body_fluid_ellipsoid)[0]
+  if hasattr(mjm, "geom_tpu"):
+    m.flg_tpu = bool(np.any(mjm.geom_tpu[:, 0] > 0))
+  else:
+    m.geom_tpu = np.zeros((1, mjm.ngeom, 20), dtype=np.float32)
+    m.flg_tpu = False
   body_is_free = np.zeros(mjm.nbody, dtype=bool)
   has_one_jnt = mjm.body_jntnum == 1
   if np.any(has_one_jnt):
@@ -3742,6 +3751,17 @@ def make_data(
       if mjm.nplastic > 0
       else wp.zeros((nworld, 0), dtype=float)
     ),
+    # TPU runtime state and scratch accumulators
+    "geom_tpustate": (
+      wp.array(np.tile(mjd.geom_tpustate, (nworld, 1, 1)), shape=(nworld, mjm.ngeom, 7), dtype=float)
+      if hasattr(mjd, "geom_tpustate")
+      else wp.zeros((nworld, mjm.ngeom, 7), dtype=float)
+    ),
+    "tpu_con_cnt": wp.zeros((nworld, mjm.ngeom), dtype=int),
+    "tpu_clip_cnt": wp.zeros((nworld, mjm.ngeom), dtype=int),
+    "tpu_fn_acc": wp.zeros((nworld, mjm.ngeom), dtype=float),
+    "tpu_pen_max": wp.zeros((nworld, mjm.ngeom), dtype=float),
+    "tpu_wear_acc": wp.zeros((nworld, mjm.ngeom), dtype=float),
     # island arrays
     "nisland": None,
     "tree_island": None,
@@ -4053,6 +4073,17 @@ def put_data(
       if mjm.nplastic > 0
       else wp.zeros((nworld, 0), dtype=float)
     ),
+    # TPU runtime state and scratch accumulators
+    "geom_tpustate": (
+      wp.array(np.tile(mjd.geom_tpustate, (nworld, 1, 1)), shape=(nworld, mjm.ngeom, 7), dtype=float)
+      if hasattr(mjd, "geom_tpustate")
+      else wp.zeros((nworld, mjm.ngeom, 7), dtype=float)
+    ),
+    "tpu_con_cnt": wp.zeros((nworld, mjm.ngeom), dtype=int),
+    "tpu_clip_cnt": wp.zeros((nworld, mjm.ngeom), dtype=int),
+    "tpu_fn_acc": wp.zeros((nworld, mjm.ngeom), dtype=float),
+    "tpu_pen_max": wp.zeros((nworld, mjm.ngeom), dtype=float),
+    "tpu_wear_acc": wp.zeros((nworld, mjm.ngeom), dtype=float),
   }
   for f in dataclasses.fields(types.Data):
     if f.name in d_kwargs:
@@ -4300,6 +4331,9 @@ def get_data_into(
 
   if mjm.nplastic > 0:
     result.plastic[:] = d.plastic.numpy()[world_id]
+
+  if hasattr(result, "geom_tpustate"):
+    result.geom_tpustate[:] = d.geom_tpustate.numpy()[world_id]
 
   if mjm.nuserdata > 0:
     result.userdata[:] = d.userdata.numpy()[world_id]
@@ -4894,7 +4928,8 @@ def reset_data(m: types.Model, d: types.Data, reset: Optional[wp.array] = None):
       ],
       outputs=[d.plastic],
     )
-
+  if m.flg_tpu:
+    tpu.reset_state(m, d, reset_input if reset is not None else None)
   # the rows are gone: a solve before the next make_constraint has no island rows or groups
   if reset is None:
     d.island_order = False

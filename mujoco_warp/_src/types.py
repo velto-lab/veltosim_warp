@@ -12,6 +12,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+#
+# Modifications Copyright 2026 VeltoLab (VeltoSim Warp):
+# Extended with VeltoLab TPU Three Network Model (TNM), Archard wear, and stress telemetry.
 import dataclasses
 import enum
 import operator
@@ -2181,6 +2184,8 @@ class Model:
   geom_surfacevel: array("*", "ngeom", vec6)
   geom_adhesion: array("*", "ngeom", float)
   geom_fluid: array("ngeom", 12, float)
+  geom_tpu: array("*", "ngeom", 20, float)
+  flg_tpu: bool
   geom_rgba: array("*", "ngeom", wp.vec4)
   site_type: array("nsite", int)
   site_bodyid: array("nsite", int)
@@ -3185,6 +3190,12 @@ class Data:
   efm_as: array("nworld", "nactuator", float)
   contact: Contact
   efc: Constraint
+  geom_tpustate: array("nworld", "ngeom", 7, float)
+  tpu_con_cnt: array("nworld", "ngeom", int)
+  tpu_clip_cnt: array("nworld", "ngeom", int)
+  tpu_fn_acc: array("nworld", "ngeom", float)
+  tpu_pen_max: array("nworld", "ngeom", float)
+  tpu_wear_acc: array("nworld", "ngeom", float)
   dof_frictionadr: array("nworld", "nv", int)
   tree_island: array("nworld", "ntree", int)
   dof_island: array("nworld", "nv", int)
