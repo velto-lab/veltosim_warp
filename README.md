@@ -15,7 +15,7 @@ The codebase is kept intentionally thin and upstream-friendly: every TPU GPU ker
   <br>
   <b>16 parallel worlds (Shore 35A–98A) stepped inside a single CUDA Graph</b> — live residual <code>mu_B / mu_Bi</code> (top bar) and normal stress (bottom bar) per tile.
 </p>
----
+
 
 ## Dependency on VeltoSim (Core)
 
