@@ -1,5 +1,5 @@
 <h1>
-  <img src="https://veltolab-zone.b-cdn.net/icon-veltosim-warp.svg" alt="" width="28" height="28" />
+  <img src="https://veltolab-zone.b-cdn.net/icon-kinematics.svg" alt="" width="28" height="28" />
   VeltoSim Warp (GPU Physics Backend)
 </h1>
 
